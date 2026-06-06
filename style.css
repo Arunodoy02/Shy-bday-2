@@ -1,0 +1,1516 @@
+/* ==========================================================================
+   SHYANTIKA'S BIRTHDAY QUEST - CSS STYLESHEET
+   Aesthetic: Cute, Cozy, Retro 8-bit, Pastel Glassmorphism, Playful Animations
+   ========================================================================== */
+
+/* --- Design Tokens --- */
+:root {
+    --pink-candy: #FFB7C5;
+    /* HSL(349, 100%, 86%) */
+    --pink-light: #FFD1DC;
+    /* HSL(345, 100%, 91%) */
+    --lavender-blush: #FFF0F5;
+    /* HSL(340, 100%, 98%) */
+    --lavender-soft: #E6E6FA;
+    /* HSL(240, 67%, 94%) */
+    --peach-cream: #FFE5B4;
+    /* HSL(39, 100%, 85%) */
+    --magic-purple: #D8BFD8;
+    /* HSL(300, 24%, 80%) */
+    --purple-dark: #4A354F;
+    /* HSL(291, 20%, 26%) */
+    --purple-light: #8E6F94;
+    /* HSL(291, 16%, 51%) */
+    --white-glass: rgba(255, 255, 255, 0.75);
+    --border-glass: rgba(255, 183, 197, 0.45);
+    --shadow-color: rgba(74, 53, 79, 0.15);
+    --bubble-shadow: 0px 6px 0px var(--purple-dark);
+    --inner-shadow: inset 0px 4px 0px rgba(255, 255, 255, 0.6);
+}
+
+/* --- Base Reset & Setup --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Fredoka', sans-serif;
+    color: var(--purple-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--lavender-blush) 0%, var(--lavender-soft) 50%, var(--peach-cream) 100%);
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px 10px;
+}
+
+/* --- Background Particle Canvas --- */
+#particle-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* --- Home Page Background Poster --- */
+#home-poster-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2; /* Behind the main game-container (z-index 10) but above clouds (z-index 1) */
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#home-poster-bg .poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35; /* Soft background blending */
+}
+
+/* Blur the background slightly and change colors if a poster is successfully loaded */
+body.has-poster {
+    background: linear-gradient(135deg, rgba(255,240,245,0.7) 0%, rgba(230,230,250,0.7) 50%, rgba(255,229,180,0.7) 100%);
+}
+
+body.has-poster #particle-canvas {
+    opacity: 0.5;
+}
+
+body.has-poster #screen-title {
+    background: rgba(255, 255, 255, 0.55);
+    border: 3px solid var(--border-glass);
+    border-radius: 32px;
+    box-shadow: 0 16px 40px var(--shadow-color);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 30px 20px;
+    max-width: 580px;
+    margin: auto;
+}
+
+/* --- Mini Photo Strip on Title Screen --- */
+.mini-photo-strip {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 480px;
+    margin: 15px auto 25px auto;
+    padding: 8px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink-candy) transparent;
+}
+
+.mini-photo-strip::-webkit-scrollbar {
+    height: 6px;
+}
+
+.mini-photo-strip::-webkit-scrollbar-thumb {
+    background-color: var(--pink-candy);
+    border-radius: 10px;
+}
+
+.mini-photo-strip:empty {
+    display: none !important;
+}
+
+.mini-photo-frame {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 72px;
+    background: #fff;
+    border: 2px solid var(--purple-dark);
+    padding: 3px;
+    box-shadow: 0 4px 8px rgba(74, 53, 79, 0.12);
+    border-radius: 6px;
+    transition: transform 0.2s ease;
+    display: inline-block;
+}
+
+.mini-photo-frame:nth-child(odd) {
+    transform: rotate(-3deg);
+}
+
+.mini-photo-frame:nth-child(even) {
+    transform: rotate(4deg);
+}
+
+.mini-photo-frame:hover {
+    transform: scale(1.1) rotate(0deg);
+    z-index: 10;
+}
+
+.mini-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 4px;
+}
+
+/* --- Global Sound Control --- */
+#sound-control-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+#sound-tooltip {
+    background: var(--purple-dark);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-top: 8px;
+    opacity: 0.9;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    animation: bounce 2s infinite;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+#sound-tooltip.fade-out {
+    opacity: 0;
+}
+
+/* --- Reusable Components (Buttons, Panels) --- */
+.cute-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    color: var(--purple-dark);
+    background: var(--pink-candy);
+    border: 3px solid var(--purple-dark);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0px 5px 0px var(--purple-dark);
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    outline: none;
+    user-select: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cute-btn::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 10%;
+    width: 80%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+}
+
+.cute-btn:hover {
+    background: var(--pink-light);
+    transform: translateY(-2px);
+    box-shadow: 0px 7px 0px var(--purple-dark);
+}
+
+.cute-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0px 2px 0px var(--purple-dark);
+}
+
+.small-btn {
+    padding: 8px 14px;
+    font-size: 1rem;
+    border-radius: 15px;
+    box-shadow: 0px 3px 0px var(--purple-dark);
+}
+
+.small-btn:hover {
+    box-shadow: 0px 5px 0px var(--purple-dark);
+}
+
+.small-btn:active {
+    box-shadow: 0px 1px 0px var(--purple-dark);
+    transform: translateY(2px);
+}
+
+.choice-btn {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border-radius: 16px;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    box-shadow: 0px 4px 0px var(--purple-dark);
+    transition: all 0.2s ease;
+}
+
+.choice-btn:hover {
+    background: var(--lavender-soft);
+    padding-left: 25px;
+}
+
+.glass-card {
+    background: var(--white-glass);
+    border: 3px solid var(--border-glass);
+    border-radius: 24px;
+    box-shadow: 0 12px 32px var(--shadow-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 25px;
+    position: relative;
+    z-index: 2;
+}
+
+/* --- Main Layout Container --- */
+#game-container {
+    width: 100%;
+    max-width: 780px;
+    min-height: 520px;
+    margin: auto;
+    z-index: 10;
+    position: relative;
+}
+
+.game-screen {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeIn 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.game-screen.active {
+    display: flex;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- Screen Transitions & Keyframes --- */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ==================== SCREEN 1: TITLE SCREEN ==================== */
+.logo-wrapper {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.game-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 2.2rem;
+    line-height: 1.5;
+    color: var(--purple-dark);
+    text-shadow:
+        4px 4px 0px var(--pink-candy),
+        8px 8px 0px var(--purple-dark);
+    position: relative;
+    z-index: 5;
+    animation: waveText 4s ease-in-out infinite;
+}
+
+.game-title .title-row {
+    display: block;
+}
+
+.game-title .title-row-1 {
+    font-size: 2.4rem;
+    color: var(--pink-candy);
+    text-shadow:
+        4px 4px 0px #fff,
+        7px 7px 0px var(--purple-dark);
+    margin-bottom: 5px;
+}
+
+.game-title .title-row-2 {
+    color: var(--purple-dark);
+    text-shadow:
+        4px 4px 0px #fff,
+        7px 7px 0px var(--pink-candy);
+}
+
+.game-subtitle {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--purple-light);
+    margin-bottom: 35px;
+    text-shadow: 1px 1px 0px #fff;
+    letter-spacing: 0.5px;
+}
+
+.title-avatar-preview {
+    margin-bottom: 40px;
+    filter: drop-shadow(0px 8px 16px rgba(74, 53, 79, 0.15));
+}
+
+.floating-mascot {
+    width: 130px;
+    height: 130px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.pixel-star {
+    position: absolute;
+    font-size: 1.8rem;
+    user-select: none;
+    pointer-events: none;
+}
+
+.star-1 {
+    top: -20px;
+    left: -30px;
+    animation: spinFloat 4s ease-in-out infinite;
+}
+
+.star-2 {
+    top: -10px;
+    right: -40px;
+    animation: spinFloat 5s ease-in-out infinite 0.5s;
+}
+
+.star-3 {
+    bottom: -10px;
+    left: -40px;
+    animation: spinFloat 4.5s ease-in-out infinite 1s;
+}
+
+.star-4 {
+    bottom: -20px;
+    right: -30px;
+    animation: spinFloat 3.5s ease-in-out infinite 1.5s;
+}
+
+/* ==================== SCREEN 2: CHARACTER SELECT ==================== */
+.screen-title-small {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--purple-dark);
+    margin-bottom: 8px;
+    text-shadow: 2px 2px 0px #fff;
+}
+
+.screen-desc {
+    font-size: 1rem;
+    color: var(--purple-light);
+    margin-bottom: 30px;
+}
+
+.customizer-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 35px;
+}
+
+.avatar-preview-card {
+    background: #fff;
+    border: 4px solid var(--purple-dark);
+    border-radius: 24px;
+    padding: 15px;
+    box-shadow: 0px 8px 0px var(--purple-dark);
+    position: relative;
+    width: 250px;
+    height: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pixel-frame {
+    background: linear-gradient(to bottom, var(--lavender-soft), #fff);
+    border: 3px dashed var(--pink-candy);
+    border-radius: 16px;
+    width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#avatar-svg-container {
+    width: 170px;
+    height: 170px;
+    z-index: 5;
+    position: relative;
+}
+
+#avatar-svg-container svg {
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-name-badge {
+    background: var(--purple-dark);
+    color: #fff;
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+}
+
+.controls-panel {
+    background: var(--white-glass);
+    border: 3px solid var(--border-glass);
+    border-radius: 24px;
+    padding: 20px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 8px 24px rgba(74, 53, 79, 0.08);
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 2px solid var(--purple-dark);
+    border-radius: 16px;
+    padding: 8px 12px;
+}
+
+.control-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.selector-arrows {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.arrow-btn {
+    background: var(--pink-candy);
+    border: 2px solid var(--purple-dark);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: bold;
+    box-shadow: 0px 2px 0px var(--purple-dark);
+    transition: all 0.1s;
+}
+
+.arrow-btn:hover {
+    background: var(--pink-light);
+}
+
+.arrow-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0px 0px 0px var(--purple-dark);
+}
+
+.selector-value {
+    font-weight: 700;
+    font-size: 0.9rem;
+    min-width: 100px;
+    text-align: center;
+}
+
+.lock-btn {
+    width: 280px;
+    font-size: 1.2rem;
+}
+
+/* ==================== SCREENS 3 & 4: ADVENTURE SCENERY ==================== */
+.level-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.level-badge {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.75rem;
+    background: var(--purple-dark);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.level-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--purple-dark);
+    text-shadow: 1px 1px 0px #fff;
+}
+
+.adventure-scene {
+    width: 100%;
+    margin-bottom: 25px;
+    filter: drop-shadow(0px 8px 16px rgba(74, 53, 79, 0.12));
+}
+
+.scenery {
+    width: 100%;
+    height: 180px;
+    border: 4px solid var(--purple-dark);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.meadow-scenery {
+    background: linear-gradient(to bottom, #d2f1ff 0%, #eefcff 70%, #9be59b 70%, #b2f5b2 100%);
+}
+
+.forest-scenery {
+    background: linear-gradient(to bottom, #2b1f3c 0%, #523f66 60%, #4a2c5e 60%, #5a3c6e 100%);
+}
+
+/* Pixel Ground graphics */
+.pixel-ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 54px;
+    background-image:
+        radial-gradient(circle at 10% 20%, #7acc7a 10%, transparent 10%),
+        radial-gradient(circle at 40% 40%, #7acc7a 8%, transparent 8%),
+        radial-gradient(circle at 75% 15%, #7acc7a 12%, transparent 12%);
+    background-color: #8cde8c;
+    border-top: 3px solid var(--purple-dark);
+}
+
+.pixel-ground-forest {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+    background-image:
+        radial-gradient(circle at 20% 30%, #3e264f 15%, transparent 15%),
+        radial-gradient(circle at 80% 40%, #3e264f 12%, transparent 12%);
+    background-color: #432454;
+    border-top: 3px solid var(--purple-dark);
+}
+
+/* NPCs */
+.npc-sprite {
+    position: absolute;
+    bottom: 40px;
+    width: 48px;
+    height: 48px;
+    z-index: 10;
+}
+
+.npc-bunny {
+    right: 40px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='60' r='30' fill='white'/><path d='M35,35 Q20,10 35,10 Q50,10 45,35 Z' fill='white'/><path d='M65,35 Q80,10 65,10 Q50,10 55,35 Z' fill='white'/><circle cx='40' cy='52' r='4' fill='black'/><circle cx='60' cy='52' r='4' fill='black'/><circle cx='50' cy='60' r='3' fill='pink'/></svg>") no-repeat center/contain;
+    animation: bunnyHop 2s ease-in-out infinite;
+}
+
+.npc-cat {
+    right: 40px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='60' r='30' fill='lightgray'/><path d='M25,35 L40,40 L30,60 Z' fill='lightgray'/><path d='M75,35 L60,40 L70,60 Z' fill='lightgray'/><circle cx='40' cy='55' r='4' fill='black'/><circle cx='60' cy='55' r='4' fill='black'/><circle cx='50' cy='62' r='3' fill='pink'/><path d='M45,72 Q50,78 55,72' stroke='black' stroke-width='2' fill='none'/></svg>") no-repeat center/contain;
+    animation: catBreath 2.5s ease-in-out infinite;
+}
+
+/* Walking Player Avatar */
+.player-avatar-sprite {
+    position: absolute;
+    bottom: 35px;
+    left: 40px;
+    width: 60px;
+    height: 60px;
+    z-index: 12;
+    transition: left 2s ease-in-out;
+}
+
+.player-avatar-sprite.walk-across {
+    left: 70%;
+}
+
+.player-avatar-sprite.walking svg {
+    animation: avatarWalk 0.5s ease-in-out infinite alternate;
+}
+
+/* Speech bubble styling */
+.npc-sprite .speech-bubble {
+    position: absolute;
+    bottom: 60px;
+    right: -20px;
+    background: #fff;
+    border: 2px solid var(--purple-dark);
+    border-radius: 12px;
+    padding: 8px 12px;
+    width: 170px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--purple-dark);
+    box-shadow: 0 4px 0px rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+    z-index: 20;
+}
+
+.npc-sprite .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 30px;
+    border-width: 10px 10px 0;
+    border-style: solid;
+    border-color: #fff transparent;
+    display: block;
+    width: 0;
+}
+
+.npc-sprite .speech-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -13px;
+    left: 29px;
+    border-width: 11px 11px 0;
+    border-style: solid;
+    border-color: var(--purple-dark) transparent;
+    display: block;
+    width: 0;
+    z-index: -1;
+}
+
+/* --- Speech & Walk Animations --- */
+@keyframes bunnyHop {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px) scaleY(1.05);
+    }
+}
+
+@keyframes catBreath {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05, 0.95);
+    }
+}
+
+@keyframes avatarWalk {
+    0% {
+        transform: translateY(0) rotate(-3deg);
+    }
+
+    100% {
+        transform: translateY(-4px) rotate(3deg);
+    }
+}
+
+/* Quiz Container Box */
+.quiz-container {
+    width: 100%;
+}
+
+.question-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.4;
+}
+
+.quiz-feedback-box {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 16px;
+    border: 2px solid var(--purple-dark);
+    animation: fadeIn 0.3s ease;
+}
+
+.quiz-feedback-box.correct {
+    background: #e6fced;
+    border-color: #2b7a43;
+    color: #1a5c2f;
+}
+
+.quiz-feedback-box.incorrect {
+    background: #ffebeb;
+    border-color: #ba3c3c;
+    color: #8c2525;
+    animation: wiggle 0.4s ease;
+}
+
+.feedback-msg {
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.next-level-btn {
+    box-shadow: 0px 3px 0px var(--purple-dark);
+}
+
+@keyframes wiggle {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    75% {
+        transform: translateX(8px);
+    }
+}
+
+/* ==================== SCREEN 5: SPARKLE SUMMIT ==================== */
+.boss-battle-scene {
+    background: var(--white-glass);
+    border: 3px solid var(--border-glass);
+    border-radius: 28px;
+    padding: 30px;
+    width: 100%;
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 30px var(--shadow-color);
+}
+
+.boss-present-container {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 25px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.present-aura-glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, var(--pink-light) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulseGlow 2s ease-in-out infinite;
+    z-index: 1;
+}
+
+.present-box {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    background: var(--pink-candy);
+    border: 4px solid var(--purple-dark);
+    border-radius: 12px;
+    box-shadow: 0 8px 0px rgba(74, 53, 79, 0.15);
+    z-index: 3;
+    cursor: pointer;
+    transform-origin: bottom center;
+}
+
+/* Custom ribbons on box using CSS */
+.present-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 100%;
+    background: var(--magic-purple);
+    border-left: 4px solid var(--purple-dark);
+    border-right: 4px solid var(--purple-dark);
+}
+
+.present-box::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 12px);
+    left: 0;
+    width: 100%;
+    height: 24px;
+    background: var(--magic-purple);
+    border-top: 4px solid var(--purple-dark);
+    border-bottom: 4px solid var(--purple-dark);
+}
+
+/* Sleepy Face on Boss Present */
+.present-face {
+    position: absolute;
+    top: 35px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--purple-dark);
+    user-select: none;
+    pointer-events: none;
+}
+
+.present-face .eye {
+    font-family: monospace;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+}
+
+.present-face .mouth {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+/* Present Shaking animations */
+.present-box.shaking {
+    animation: presentShake var(--shake-speed, 0.5s) infinite alternate;
+}
+
+@keyframes presentShake {
+    0% {
+        transform: rotate(-5deg);
+    }
+
+    100% {
+        transform: rotate(5deg);
+    }
+}
+
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.15);
+        opacity: 0.95;
+    }
+}
+
+/* Love Meter progress */
+.love-meter-container {
+    width: 100%;
+    max-width: 450px;
+    margin: 20px 0;
+}
+
+.love-meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+.love-meter-bar {
+    width: 100%;
+    height: 24px;
+    background: #fff;
+    border: 3px solid var(--purple-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0px 3px 0px rgba(0, 0, 0, 0.08);
+}
+
+.love-meter-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--pink-candy), #ff7b95);
+    border-radius: 8px;
+    transition: width 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    position: relative;
+}
+
+.love-meter-fill::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2%;
+    width: 96%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 4px;
+}
+
+/* Heart tap actions */
+.heart-clicker-wrapper {
+    margin-top: 10px;
+}
+
+.heart-btn {
+    background: #ff5274;
+    color: #fff;
+    box-shadow: 0px 5px 0px #ab233d;
+}
+
+.heart-btn:hover {
+    background: #ff7590;
+    box-shadow: 0px 7px 0px #ab233d;
+}
+
+.heart-btn:active {
+    box-shadow: 0px 2px 0px #ab233d;
+}
+
+/* ==================== SCREEN 6: VICTORY VAULT ==================== */
+.victory-headline {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #ff5274;
+    text-shadow: 2px 2px 0px #fff, 4px 4px 0px var(--purple-dark);
+    margin-bottom: 8px;
+    animation: bounce 2s infinite;
+}
+
+.victory-tagline {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--purple-light);
+    margin-bottom: 30px;
+}
+
+/* Tabs */
+.vault-tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--purple-dark);
+    border: 3px solid var(--purple-dark);
+    border-radius: 18px;
+    padding: 10px 20px;
+    cursor: pointer;
+    box-shadow: 0px 4px 0px var(--purple-dark);
+    transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+    background: var(--lavender-blush);
+    transform: translateY(-2px);
+    box-shadow: 0px 6px 0px var(--purple-dark);
+}
+
+.tab-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0px 2px 0px var(--purple-dark);
+}
+
+.tab-btn.active-tab {
+    background: var(--pink-candy);
+    box-shadow: 0px 2px 0px var(--purple-dark);
+    transform: translateY(2px);
+}
+
+/* Tab content switching wrapper */
+.tab-content {
+    width: 100%;
+    display: none;
+    animation: fadeIn 0.4s ease forwards;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* --- TAB 1: THE LETTER SCROLL --- */
+.letter-scroll-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    margin: auto;
+}
+
+.scroll-handle {
+    width: 90%;
+    height: 20px;
+    background: linear-gradient(to right, #d4a373, #faedcd, #d4a373);
+    border: 3px solid var(--purple-dark);
+    border-radius: 10px;
+    z-index: 10;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.top-handle {
+    margin-bottom: -6px;
+}
+
+.bottom-handle {
+    margin-top: -6px;
+}
+
+.scroll-paper {
+    width: 82%;
+    background-color: #fcf6e8;
+    border-left: 3px solid var(--purple-dark);
+    border-right: 3px solid var(--purple-dark);
+    padding: 30px 24px;
+    box-shadow: 0 8px 20px rgba(74, 53, 79, 0.12);
+    position: relative;
+    z-index: 5;
+    background-image:
+        radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.8) 15px, transparent 15px),
+        linear-gradient(to bottom, transparent 35px, #e7ddc4 36px);
+    background-size: 100% 38px;
+    line-height: 38px;
+}
+
+.paper-lines {
+    padding-top: 10px;
+}
+
+.letter-title {
+    font-family: 'Caveat', cursive;
+    font-size: 2.2rem;
+    color: #bf4360;
+    margin-bottom: 20px;
+    text-align: left;
+    line-height: 1.2;
+}
+
+.letter-body {
+    font-family: 'Caveat', cursive;
+    font-size: 1.6rem;
+    color: #4a354f;
+    text-align: left;
+    line-height: 1.6;
+}
+
+.letter-body p {
+    margin-bottom: 24px;
+    text-indent: 15px;
+}
+
+.letter-signature {
+    text-align: right;
+    margin-top: 30px;
+    line-height: 1.3;
+}
+
+/* --- TAB 2: POLAROID GALLERY --- */
+.gallery-help-text,
+.designer-help-text {
+    font-size: 0.95rem;
+    color: var(--purple-light);
+    margin-bottom: 25px;
+}
+
+.polaroid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 30px;
+    justify-items: center;
+    width: 100%;
+}
+
+.polaroid-card {
+    width: 220px;
+    height: 280px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.polaroid-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 10px 20px var(--shadow-color);
+    border-radius: 12px;
+}
+
+.polaroid-card:nth-child(even) {
+    transform: rotate(3deg);
+}
+
+.polaroid-card:nth-child(odd) {
+    transform: rotate(-3deg);
+}
+
+.polaroid-card:hover {
+    transform: rotate(0deg) scale(1.06);
+    z-index: 50;
+}
+
+.polaroid-card.flipped .polaroid-inner {
+    transform: rotateY(180deg);
+}
+
+.polaroid-front,
+.polaroid-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    border: 3px solid var(--purple-dark);
+    background: #fff;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.polaroid-front {
+    justify-content: space-between;
+}
+
+.polaroid-back {
+    background: var(--lavender-blush);
+    transform: rotateY(180deg);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.polaroid-photo-container {
+    width: 100%;
+    height: 180px;
+    position: relative;
+    border: 2px solid var(--purple-dark);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.polaroid-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--lavender-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    transition: background 0.3s;
+}
+
+.polaroid-card:hover .photo-placeholder {
+    background: var(--peach-cream);
+}
+
+.polaroid-caption {
+    font-family: 'Caveat', cursive;
+    font-size: 1.45rem;
+    color: var(--purple-dark);
+    margin-top: 10px;
+    font-weight: 700;
+}
+
+.polaroid-back-text {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    color: var(--purple-dark);
+}
+
+/* --- TAB 3: CUPCAKE DESIGNER --- */
+.designer-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.canvas-container-box {
+    position: relative;
+    background: #fff;
+    border: 4px solid var(--purple-dark);
+    border-radius: 24px;
+    padding: 15px;
+    box-shadow: 0 10px 0px var(--purple-dark);
+}
+
+#cupcake-canvas {
+    background: linear-gradient(135deg, #fffcf5 0%, #fff 100%);
+    border-radius: 12px;
+    display: block;
+    width: 270px;
+    height: 270px;
+}
+
+.canvas-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: inset 0 0 20px rgba(255, 183, 197, 0.3);
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+.designer-options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 380px;
+}
+
+.designer-group {
+    background: var(--white-glass);
+    border: 2px solid var(--purple-dark);
+    border-radius: 20px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.designer-label {
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--purple-light);
+}
+
+.designer-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.design-option {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border: 2px solid var(--purple-dark);
+    background: #fff;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+}
+
+.design-option:hover {
+    background: var(--lavender-soft);
+}
+
+.design-option.active {
+    background: var(--pink-candy);
+    box-shadow: inset 0px 2px 0px rgba(255, 255, 255, 0.4);
+}
+
+.designer-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    width: 100%;
+}
+
+.animate-pulse {
+    animation: btnPulse 1.5s infinite;
+}
+
+@keyframes btnPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* ==================== FOOTER ==================== */
+#game-footer {
+    width: 100%;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--purple-light);
+    margin-top: 40px;
+    padding: 10px 0;
+    z-index: 10;
+    position: relative;
+    border-top: 1px dashed rgba(74, 53, 79, 0.15);
+}
+
+/* ==================== GLOBAL CUTE ANIMATIONS ==================== */
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes spinFloat {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-8px) rotate(15deg);
+    }
+}
+
+@keyframes waveText {
+
+    0%,
+    100% {
+        transform: rotate(-1.5deg);
+    }
+
+    50% {
+        transform: rotate(1.5deg) translateY(-2px);
+    }
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+@media (max-width: 768px) {
+
+    .customizer-layout,
+    .designer-layout {
+        flex-direction: column;
+    }
+
+    .game-title {
+        font-size: 1.6rem;
+    }
+
+    .game-title .title-row-1 {
+        font-size: 1.8rem;
+    }
+
+    .polaroid-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .polaroid-card {
+        width: 180px;
+        height: 240px;
+    }
+
+    .photo-placeholder {
+        height: 140px;
+        font-size: 2.8rem;
+    }
+
+    .polaroid-caption {
+        font-size: 1.25rem;
+    }
+
+    .designer-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .designer-actions button {
+        width: 100%;
+        max-width: 280px;
+    }
+
+    #cupcake-canvas {
+        width: 240px;
+        height: 240px;
+    }
+
+    .letter-body {
+        font-size: 1.45rem;
+    }
+
+    .letter-title {
+        font-size: 1.95rem;
+    }
+}

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shyantika's Birthday Quest 💖</title>
+    <!-- Google Fonts for cute, pixel, and handwriting vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@400;600;700&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Home Page Background Poster -->
+    <!-- <div id="home-poster-bg">
+        <img src="assets/home__poster.png" onerror="this.parentElement.style.display='none'; document.body.classList.remove('has-poster');" onload="document.body.classList.add('has-poster');" alt="Background Poster" class="poster-img">
+    </div> -->
+
+    <!-- Background Canvas for Clouds and Particles -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Global Sound Control -->
+    <div id="sound-control-panel">
+        <button id="sound-toggle-btn" class="cute-btn small-btn" title="Toggle Music">
+            <span id="sound-icon">🔇</span>
+        </button>
+        <div id="sound-tooltip">Click for retro chiptune music! 🎵</div>
+    </div>
+
+    <!-- Main Game Wrapper -->
+    <main id="game-container">
+
+        <!-- ==================== SCREEN 1: TITLE SCREEN ==================== -->
+        <section id="screen-title" class="game-screen active">
+            <div class="logo-wrapper">
+                <div class="pixel-star star-1">⭐</div>
+                <div class="pixel-star star-2">✨</div>
+                <h1 class="game-title">
+                    <span class="title-row title-row-1">SHYANTIKA'S</span>
+                    <span class="title-row title-row-2">BIRTHDAY QUEST</span>
+                </h1>
+                <div class="pixel-star star-3">✨</div>
+                <div class="pixel-star star-4">⭐</div>
+            </div>
+
+            <p class="game-subtitle">A cute retro adventure for June 7th 🌸</p>
+
+            <div class="title-avatar-preview">
+                <!-- SVG animated pixel bunny/mascot -->
+                <svg viewBox="0 0 100 100" class="floating-mascot">
+                    <circle cx="50" cy="50" r="40" fill="var(--peach-cream)" />
+                    <!-- Bunny ears -->
+                    <path d="M35,20 Q30,5 37,5 Q44,5 42,20 Z" fill="var(--pink-candy)" />
+                    <path d="M65,20 Q70,5 63,5 Q56,5 58,20 Z" fill="var(--pink-candy)" />
+                    <path d="M37,20 Q33,9 38,9 Q43,9 41,20 Z" fill="var(--lavender-blush)" />
+                    <path d="M63,20 Q67,9 62,9 Q57,9 59,20 Z" fill="var(--lavender-blush)" />
+                    <!-- Eyes -->
+                    <circle cx="42" cy="45" r="3" fill="#333" />
+                    <circle cx="58" cy="45" r="3" fill="#333" />
+                    <!-- Cheeks -->
+                    <circle cx="37" cy="52" r="4" fill="var(--pink-candy)" opacity="0.6" />
+                    <circle cx="63" cy="52" r="4" fill="var(--pink-candy)" opacity="0.6" />
+                    <!-- Mouth -->
+                    <path d="M47,52 Q50,55 53,52" stroke="#333" stroke-width="2" fill="none" />
+                    <!-- Bow tie -->
+                    <path d="M44,68 L56,68 L50,62 Z" fill="var(--pink-candy)" />
+                    <path d="M56,68 L44,68 L50,74 Z" fill="var(--pink-candy)" />
+                    <circle cx="50" cy="68" r="3" fill="var(--magic-purple)" />
+                </svg>
+            </div>
+
+            <!-- Mini Photo Strip of Her -->
+            <div class="mini-photo-strip">
+                <div class="mini-photo-frame">
+                    <img src="assets/mini1.jpeg" onerror="this.parentElement.remove();" alt="Mini Photo">
+                </div>
+                <div class="mini-photo-frame">
+                    <img src="assets/mini2.jpeg" onerror="this.parentElement.remove();" alt="Mini Photo">
+                </div>
+                <div class="mini-photo-frame">
+                    <img src="assets/mini3.jpeg" onerror="this.parentElement.remove();" alt="Mini Photo">
+                </div>
+                <div class="mini-photo-frame">
+                    <img src="assets/mini4.jpeg" onerror="this.parentElement.remove();" alt="Mini Photo">
+                </div>
+                <div class="mini-photo-frame">
+                    <img src="assets/mini5.jpeg" onerror="this.parentElement.remove();" alt="Mini Photo">
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="cute-btn main-btn bounce-hover">
+                Press Start to Play! 💖
+            </button>
+        </section>
+
+        <!-- ==================== SCREEN 2: CHARACTER SELECT ==================== -->
+        <section id="screen-character" class="game-screen hidden">
+            <h2 class="screen-title-small">Choose Your Vibe! ✨</h2>
+            <p class="screen-desc">Customize your birthday avatar before the quest begins.</p>
+
+            <div class="customizer-layout">
+                <!-- Avatar Preview Frame -->
+                <div class="avatar-preview-card">
+                    <div class="pixel-frame">
+                        <div id="avatar-aura-effect" class="aura-sparkles"></div>
+                        <div id="avatar-svg-container">
+                            <!-- SVG will be generated dynamically by JS -->
+                        </div>
+                    </div>
+                    <div class="avatar-name-badge">Birthday Girl Shyantika</div>
+                </div>
+
+                <!-- Customization Controls -->
+                <div class="controls-panel">
+                    <!-- Hair Select -->
+                    <div class="control-row">
+                        <span class="control-label">Hair Style</span>
+                        <div class="selector-arrows">
+                            <button class="arrow-btn" id="prev-hair" aria-label="Previous Hair">◀</button>
+                            <span class="selector-value" id="hair-value">Cute Bob</span>
+                            <button class="arrow-btn" id="next-hair" aria-label="Next Hair">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- Hair Accessory Select -->
+                    <div class="control-row">
+                        <span class="control-label">Accessory</span>
+                        <div class="selector-arrows">
+                            <button class="arrow-btn" id="prev-acc" aria-label="Previous Accessory">◀</button>
+                            <span class="selector-value" id="acc-value">Pink Bow</span>
+                            <button class="arrow-btn" id="next-acc" aria-label="Next Accessory">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- Outfit Select -->
+                    <div class="control-row">
+                        <span class="control-label">Outfit</span>
+                        <div class="selector-arrows">
+                            <button class="arrow-btn" id="prev-outfit" aria-label="Previous Outfit">◀</button>
+                            <span class="selector-value" id="outfit-value">Cute Dress</span>
+                            <button class="arrow-btn" id="next-outfit" aria-label="Next Outfit">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- Aura Select -->
+                    <div class="control-row">
+                        <span class="control-label">Aura Effect</span>
+                        <div class="selector-arrows">
+                            <button class="arrow-btn" id="prev-aura" aria-label="Previous Aura">◀</button>
+                            <span class="selector-value" id="aura-value">Sparkly Stars</span>
+                            <button class="arrow-btn" id="next-aura" aria-label="Next Aura">▶</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="lock-vibe-btn" class="cute-btn main-btn lock-btn">
+                Lock In Vibe & Play! 🌟
+            </button>
+        </section>
+
+        <!-- ==================== SCREEN 3: LEVEL 1 (MEMORY MEADOW) ==================== -->
+        <section id="screen-lvl1" class="game-screen hidden">
+            <div class="level-header">
+                <span class="level-badge">LEVEL 1</span>
+                <span class="level-title">The Memory Meadow</span>
+            </div>
+
+            <div class="adventure-scene">
+                <!-- Parallax background container -->
+                <div class="scenery meadow-scenery">
+                    <!-- Ground/grass assets -->
+                    <div class="pixel-ground"></div>
+                    <!-- Helper Bunny Sprite -->
+                    <div class="npc-sprite npc-bunny">
+                        <div class="speech-bubble">
+                            "Hello, Shyantika! Let's see how well you remember..."
+                        </div>
+                    </div>
+                    <!-- Walking Shyantika Avatar -->
+                    <div class="player-avatar-sprite" id="lvl1-player-sprite"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Card Box -->
+            <div class="quiz-container glass-card" id="quiz-lvl1">
+                <h3 class="question-text" id="q1-text">What is the first gift i gave to u? 🌸</h3>
+                <div class="quiz-choices" id="q1-choices">
+                    <button class="cute-btn choice-btn" data-index="0">A) Soft Toy</button>
+                    <button class="cute-btn choice-btn" data-index="1">B) Sipper</button>
+                    <button class="cute-btn choice-btn" data-index="2">C) Clothes</button>
+                    <button class="cute-btn choice-btn" data-index="3">D) Jhumkaas</button>
+                </div>
+                <div class="quiz-feedback-box hidden" id="q1-feedback">
+                    <p class="feedback-msg"></p>
+                    <button class="cute-btn next-level-btn hidden" id="q1-next-btn">Continue Quest! 🏃‍♀️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: LEVEL 2 (FOREST OF INSIDE JOKES) ==================== -->
+        <section id="screen-lvl2" class="game-screen hidden">
+            <div class="level-header">
+                <span class="level-badge">LEVEL 2</span>
+                <span class="level-title">Forest of Inside Jokes</span>
+            </div>
+
+            <div class="adventure-scene">
+                <!-- Forest background container -->
+                <div class="scenery forest-scenery">
+                    <div class="pixel-ground-forest"></div>
+                    <!-- Helper Cat Sprite -->
+                    <div class="npc-sprite npc-cat">
+                        <div class="speech-bubble">
+                            "Mew! Halfway there! Can you answer this one?"
+                        </div>
+                    </div>
+                    <!-- Walking Shyantika Avatar -->
+                    <div class="player-avatar-sprite" id="lvl2-player-sprite"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Card Box -->
+            <div class="quiz-container glass-card" id="quiz-lvl2">
+                <h3 class="question-text" id="q2-text">What is my absolute favorite nickname for you? 🍬</h3>
+                <div class="quiz-choices" id="q2-choices">
+                    <button class="cute-btn choice-btn" data-index="0">A) Madammmmm</button>
+                    <button class="cute-btn choice-btn" data-index="1">B) Brownieeeeeeee</button>
+                    <button class="cute-btn choice-btn" data-index="2">C) CHOTIDONN</button>
+                    <button class="cute-btn choice-btn" data-index="3">D) Shreyaaaa</button>
+                </div>
+                <div class="quiz-feedback-box hidden" id="q2-feedback">
+                    <p class="feedback-msg"></p>
+                    <button class="cute-btn next-level-btn hidden" id="q2-next-btn">Scale the Summit! ⛰️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: LEVEL 3 (SPARKLE SUMMIT) ==================== -->
+        <section id="screen-lvl3" class="game-screen hidden">
+            <div class="level-header">
+                <span class="level-badge">LEVEL 3</span>
+                <span class="level-title">Sparkle Summit</span>
+            </div>
+
+            <p class="screen-desc">Reaching the highest peak... Shh, there is a giant present sleeping here! 🎁</p>
+
+            <div class="boss-battle-scene">
+                <!-- Present box container -->
+                <div class="boss-present-container">
+                    <div class="present-aura-glow"></div>
+                    <div class="present-box" id="bday-present">
+                        <!-- Pink bow/ribbon styling via CSS, facial features via HTML -->
+                        <div class="present-face sleepy">
+                            <span class="eye left">u</span>
+                            <span class="mouth">o</span>
+                            <span class="eye right">u</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Love Progress Bar -->
+                <div class="love-meter-container">
+                    <div class="love-meter-label">
+                        <span>💖 Love Showered:</span>
+                        <span id="love-percent-text">0%</span>
+                    </div>
+                    <div class="love-meter-bar">
+                        <div class="love-meter-fill" id="love-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Clicking button -->
+                <div class="heart-clicker-wrapper">
+                    <button id="heart-tap-btn" class="cute-btn heart-btn bounce-hover">
+                        💖 TAP TO SHOWER WITH LOVE! 💖
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 6: VICTORY VAULT (THE REVEAL) ==================== -->
+        <section id="screen-victory" class="game-screen hidden">
+            <h2 class="victory-headline">🎉 Happy Birthday, Shyantika! 🎉</h2>
+            <p class="victory-tagline">Quest Complete! You've unlocked the Vault of Love! 💝</p>
+
+            <!-- Navigation Tabs for Victory Rewards -->
+            <div class="vault-tabs">
+                <button class="tab-btn active-tab" id="tab-letter">Scroll of Love 📜</button>
+                <button class="tab-btn" id="tab-gallery">Polaroid Memories 📸</button>
+                <button class="tab-btn" id="tab-cake">Cupcake Designer 🧁</button>
+            </div>
+
+            <!-- Tab Content 1: The Scroll of Love -->
+            <div class="tab-content active" id="content-letter">
+                <div class="letter-scroll-wrapper">
+                    <div class="scroll-handle top-handle"></div>
+                    <div class="scroll-paper">
+                        <div class="paper-lines">
+                            <h3 class="letter-title">Dearest Shyantika,</h3>
+                            <div class="letter-body">
+                                <p>Happy Birthday! 🎂✨</p>
+                                <p>On this beautiful day of June 7th, I wanted to create something completely unique,
+                                    cozy, and special just for you. From our cozy little conversations to all the inside
+                                    jokes that make us laugh until our cheeks hurt, every single memory is a treasure I
+                                    keep close to my heart.</p>
+                                <p>You bring so much light, warmth, and magic into my life. Watching you laugh is my
+                                    absolute favorite thing in the world, and I hope this tiny game brings a massive
+                                    smile to your face today!</p>
+                                <p>No matter where our paths lead, I want to be there to celebrate every single birthday
+                                    with you, showering you with double the love, endless hugs, and your favorite
+                                    treats.</p>
+                                <p>Thank you for being your wonderful, adorable, cutie-pie self. May this year bring you
+                                    all the endless joy, sparkling magic, and sweet cupcakes that you deserve!</p>
+                                <p class="letter-signature">With all my love and heart, <br>❤️ Yours Always</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scroll-handle bottom-handle"></div>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Polaroid Gallery -->
+            <div class="tab-content hidden" id="content-gallery">
+                <p class="gallery-help-text">✨ Tap or hover on a Polaroid to spin it, and click to flip and read the
+                    secret note! ✨</p>
+                <div class="polaroid-grid">
+
+                    <!-- Polaroid 1 -->
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="polaroid-photo-container">
+                                    <img src="assets/polaroid1.jpeg" alt="Where it all began" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="polaroid-img">
+                                     <!-- <img src="assets/polaroid1.jpeg" alt=""> -->
+                                    <div class="photo-placeholder photo-cafe">☕🌸</div>
+                                </div>
+                                <div class="polaroid-caption">Where it all began...</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="polaroid-back-text"> 2019 !! Our first selfieee from that day I like u and will always love u  💖</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid 2 -->
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="polaroid-photo-container">
+                                    <video src="assets/polaroid2.mp4" autoplay loop muted playsinline onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="polaroid-img"></video>
+                                    <div class="photo-placeholder photo-park">🌳🍦</div>
+                                </div>
+                                <div class="polaroid-caption">Sunny Afternoon Walkies</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="polaroid-back-text">Ghuraa ghuriii in the dhoop but it is worth it when u r the pillion to my ride  🍦🥰</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid 3 -->
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="polaroid-photo-container">
+                                    <img src="assets/polaroid3.jpeg" alt="Inside Jokes & Giggles" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="polaroid-img">
+                                    <div class="photo-placeholder photo-jokes">🍕😹</div>
+                                </div>
+                                <div class="polaroid-caption">Inside Jokes & Giggles</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="polaroid-back-text"> 🍕💃</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid 4 -->
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="polaroid-photo-container">
+                                    <img src="assets/polaroid4.jpeg" alt="Happy Birthday Shyantika" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="polaroid-img">
+                                    <div class="photo-placeholder photo-future">🎂👑</div>
+                                </div>
+                                <div class="polaroid-caption">Happy Birthday Shyantika!</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="polaroid-back-text">June 7th! The day the world became a much brighter,
+                                    sweeter, and more adorable place. I hope your day is filled with heaps of love,
+                                    smiles, and magic! 🎈✨</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tab Content 3: Cupcake Designer -->
+            <div class="tab-content hidden" id="content-cake">
+                <p class="designer-help-text">Design your perfect birthday cupcake and save a snapshot to show me! 🧁✨
+                </p>
+
+                <div class="designer-layout">
+                    <!-- Canvas Drawing Area -->
+                    <div class="canvas-container-box">
+                        <canvas id="cupcake-canvas" width="300" height="300"></canvas>
+                        <div class="canvas-glow"></div>
+                    </div>
+
+                    <!-- Designer Option Selectors -->
+                    <div class="designer-options-grid">
+
+                        <!-- Base Cake Selector -->
+                        <div class="designer-group">
+                            <span class="designer-label">Cupcake Base</span>
+                            <div class="designer-buttons" id="btn-group-base">
+                                <button class="design-option active" data-type="base" data-value="strawberry">Pink
+                                    Strawberry</button>
+                                <button class="design-option" data-type="base" data-value="vanilla">Yellow
+                                    Vanilla</button>
+                                <button class="design-option" data-type="base" data-value="matcha">Green Matcha</button>
+                                <button class="design-option" data-type="base" data-value="chocolate">Choco
+                                    Brown</button>
+                            </div>
+                        </div>
+
+                        <!-- Frosting Style Selector -->
+                        <div class="designer-group">
+                            <span class="designer-label">Frosting Swirl</span>
+                            <div class="designer-buttons" id="btn-group-frosting">
+                                <button class="design-option active" data-type="frosting" data-value="lavender">Lavender
+                                    Swirl</button>
+                                <button class="design-option" data-type="frosting" data-value="peach">Peach
+                                    Cream</button>
+                                <button class="design-option" data-type="frosting" data-value="cherrypink">Cherry
+                                    Pink</button>
+                                <button class="design-option" data-type="frosting" data-value="mint">Mint
+                                    Whipped</button>
+                            </div>
+                        </div>
+
+                        <!-- Toppings Selector -->
+                        <div class="designer-group">
+                            <span class="designer-label">Extra Toppings</span>
+                            <div class="designer-buttons" id="btn-group-topping">
+                                <button class="design-option active" data-type="topping" data-value="cherry">Sweet
+                                    Cherry 🍒</button>
+                                <button class="design-option" data-type="topping" data-value="star">Cute Star ⭐</button>
+                                <button class="design-option" data-type="topping" data-value="sprinkles">Rainbow
+                                    Sprinkles 🌈</button>
+                                <button class="design-option" data-type="topping" data-value="none">None</button>
+                            </div>
+                        </div>
+
+                        <!-- Sparkle/Candle Toggle -->
+                        <div class="designer-group">
+                            <span class="designer-label">Special Touch</span>
+                            <div class="designer-buttons" id="btn-group-special">
+                                <button class="design-option active" id="toggle-candle" data-value="candle">Birthday
+                                    Candle 🕯️</button>
+                                <button class="design-option active" id="toggle-sparkles" data-value="sparkles">Magic
+                                    Sparkles ✨</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="designer-actions">
+                    <button id="light-candle-btn" class="cute-btn normal-btn animate-pulse">🕯️ Make a Wish! (Blow
+                        Candle)</button>
+                    <button id="save-cupcake-btn" class="cute-btn main-btn">💾 Save Cupcake Design!</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Credit -->
+    <footer id="game-footer">
+        Made with 💖 for Shyantika's June 7th Birthday
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
